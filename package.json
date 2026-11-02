@@ -1,0 +1,17 @@
+{
+  "name": "alvarezjose-landing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Landing estática de José Álvarez y función Vercel para notificaciones SMTP Mailcow.",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:pages": "node scripts/build-pages.js",
+    "test": "node tests/subscribe.test.js"
+  },
+  "dependencies": {
+    "nodemailer": "10.3.1"
+  }
+}

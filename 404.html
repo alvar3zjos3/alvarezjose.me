@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#08070d" />
+    <meta name="robots" content="noindex, follow" />
+    <title>Página no encontrada — José Álvarez</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .not-found {
+        min-height: calc(100svh - 184px);
+        display: grid;
+        place-items: center;
+        text-align: center;
+      }
+      .not-found-inner {
+        max-width: 34rem;
+        padding-block: 4rem;
+      }
+      .not-found-code {
+        color: #b6a1ff;
+        font-size: 0.72rem;
+        letter-spacing: 0.2em;
+      }
+      .not-found h1 {
+        margin-top: 1rem;
+        font-size: clamp(3rem, 10vw, 5.5rem);
+      }
+      .not-found p {
+        margin: 1rem auto 2rem;
+        color: #aaa5b7;
+        line-height: 1.7;
+      }
+      .home-link {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        padding-inline: 1.1rem;
+        border: 1px solid rgb(182 161 255 / 40%);
+        border-radius: 0.55rem;
+        background: #b6a1ff;
+        color: #171024;
+        font-size: 0.85rem;
+        font-weight: 650;
+        text-decoration: none;
+      }
+      .home-link:focus-visible {
+        outline: 2px solid #cabbff;
+        outline-offset: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="José Álvarez — inicio"
+        ><span class="brand-mark" aria-hidden="true"
+          ><svg viewBox="0 0 42 42" fill="none">
+            <path
+              d="M21 3.5 38 13v16L21 38.5 4 29V13L21 3.5Z"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+            <path
+              d="m13.5 26.5 7.5-13 7.5 13M16.3 22h9.4"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg></span
+        ><span class="brand-copy"
+          ><strong>José Álvarez</strong><span>alvarezjose.me</span></span
+        ></a
+      >
+    </header>
+    <main class="not-found">
+      <div class="not-found-inner">
+        <p class="not-found-code">ERROR 404 · RUTA NO ENCONTRADA</p>
+        <h1>
+          Esta página<br />no está aquí<span class="headline-period">.</span>
+        </h1>
+        <p>
+          Puede que el enlace haya cambiado o que la dirección esté incompleta.
+          Vuelve al inicio para seguir desde ahí.
+        </p>
+        <a class="home-link" href="/"
+          >Volver al inicio <span aria-hidden="true">&nbsp;↗</span></a
+        >
+      </div>
+    </main>
+    <footer class="site-footer">
+      <p>© <span id="year">2026</span> José Álvarez</p>
+      <nav class="social-links" aria-label="Redes sociales">
+        <a href="https://github.com/alvar3zjos3" rel="me noopener noreferrer"
+          >GitHub ↗</a
+        ><a
+          href="https://instagram.com/alvarez_jos3"
+          rel="me noopener noreferrer"
+          >Instagram ↗</a
+        >
+      </nav>
+    </footer>
+    <script>
+      document.querySelector("#year").textContent = String(
+        new Date().getFullYear(),
+      );
+    </script>
+  </body>
+</html>

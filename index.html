@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#08070d" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Un nuevo espacio personal está en camino. Pide un aviso cuando alvarezjose.me esté listo."
+    />
+    <meta
+      name="keywords"
+      content="José Álvarez, alvarezjose.me, desarrollo web, proyectos digitales, tecnología"
+    />
+    <meta name="author" content="José Álvarez" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://alvarezjose.me/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preload" href="/styles.css" as="style" />
+    <link rel="stylesheet" href="/styles.css" />
+    <title>José Álvarez — Algo nuevo está en camino</title>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="José Álvarez · alvarezjose.me" />
+    <meta
+      property="og:title"
+      content="José Álvarez — Algo nuevo está en camino"
+    />
+    <meta
+      property="og:description"
+      content="Un nuevo espacio personal está en camino. Pide un aviso cuando abra."
+    />
+    <meta property="og:url" content="https://alvarezjose.me/" />
+    <meta property="og:image" content="https://alvarezjose.me/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="José Álvarez — alvarezjose.me. Algo nuevo está en camino."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="José Álvarez — Algo nuevo está en camino"
+    />
+    <meta
+      name="twitter:description"
+      content="Un nuevo espacio personal está en camino. Pide un aviso cuando abra."
+    />
+    <meta name="twitter:image" content="https://alvarezjose.me/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="José Álvarez — alvarezjose.me. Algo nuevo está en camino."
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://alvarezjose.me/#jose-alvarez",
+            "name": "José Álvarez",
+            "url": "https://alvarezjose.me/",
+            "sameAs": [
+              "https://github.com/alvar3zjos3",
+              "https://instagram.com/alvarez_jos3"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://alvarezjose.me/#website",
+            "url": "https://alvarezjose.me/",
+            "name": "José Álvarez — alvarezjose.me",
+            "inLanguage": "es",
+            "publisher": { "@id": "https://alvarezjose.me/#jose-alvarez" }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <canvas
+      class="particle-field"
+      id="particle-field"
+      aria-hidden="true"
+    ></canvas>
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="José Álvarez — inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 42 42" fill="none">
+            <path
+              d="M21 3.5 38 13v16L21 38.5 4 29V13L21 3.5Z"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+            <path
+              d="m13.5 26.5 7.5-13 7.5 13M16.3 22h9.4"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="31.5" cy="11" r="2" fill="#b6a1ff" />
+          </svg>
+        </span>
+        <span class="brand-copy"
+          ><strong>José Álvarez</strong><span>alvarezjose.me</span></span
+        >
+      </a>
+      <a class="availability" href="#suscripcion"
+        ><span class="availability-dot" aria-hidden="true"></span> Nuevo sitio
+        en preparación</a
+      >
+    </header>
+
+    <main id="contenido" class="page-shell">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-line" aria-hidden="true"></span> UN NUEVO
+            CAPÍTULO DIGITAL
+          </p>
+          <h1 id="hero-title">
+            Estoy preparando<br /><span
+              >algo nuevo<span class="headline-period">.</span></span
+            >
+          </h1>
+          <p class="hero-description">
+            Un espacio personal para compartir ideas, proyectos y todo lo que
+            estoy construyendo. Pronto podrás descubrirlo aquí.
+          </p>
+
+          <section
+            class="signup"
+            id="suscripcion"
+            aria-labelledby="signup-title"
+          >
+            <div class="signup-heading">
+              <span class="signup-index" aria-hidden="true">01</span>
+              <div>
+                <h2 id="signup-title">Solicita un aviso de apertura</h2>
+                <p>Una nota cuando el sitio esté listo. Nada más.</p>
+              </div>
+            </div>
+            <form class="signup-form" id="signup-form" method="post" novalidate>
+              <label class="visually-hidden" for="email"
+                >Tu correo electrónico</label
+              >
+              <div class="email-row" id="email-row">
+                <svg class="email-icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="2.5" y="4" width="15" height="12" rx="2.5" />
+                  <path d="m3.5 6 6.5 5 6.5-5" />
+                </svg>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  placeholder="tu@correo.com"
+                  required
+                  maxlength="254"
+                  aria-describedby="email-hint form-status"
+                />
+                <button class="submit-button" type="submit">
+                  <span>Avísame</span
+                  ><svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M4 10h11m-4-4 4 4-4 4" />
+                  </svg>
+                </button>
+              </div>
+              <p class="field-hint" id="email-hint" aria-live="polite"></p>
+              <label class="consent-row" for="consent"
+                ><input
+                  id="consent"
+                  name="consent"
+                  type="checkbox"
+                  required
+                /><span class="custom-check" aria-hidden="true"
+                  ><svg viewBox="0 0 16 16">
+                    <path d="m3 8 3.2 3L13 4.8" /></svg></span
+                ><span
+                  >Acepto que mi correo se envíe a correo@alvarezjose.me
+                  únicamente para gestionar este aviso de apertura.</span
+                ></label
+              >
+              <div class="honeypot" aria-hidden="true">
+                <label for="company">Deja este campo vacío</label
+                ><input
+                  id="company"
+                  name="company"
+                  tabindex="-1"
+                  autocomplete="off"
+                />
+              </div>
+              <p
+                class="form-status"
+                id="form-status"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              ></p>
+              <button
+                class="clear-pending"
+                id="clear-pending"
+                type="button"
+                hidden
+              >
+                Borrar la solicitud guardada en este dispositivo
+              </button>
+              <noscript
+                ><p class="form-status">
+                  Para enviar tu solicitud, activa JavaScript en el navegador.
+                </p></noscript
+              >
+            </form>
+            <p class="privacy-note">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="3" y="7" width="10" height="7" rx="1.5" />
+                <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+              </svg>
+              No se enviará una respuesta automática ni se añadirá tu correo a
+              una lista de marketing. Si falla la conexión, la solicitud puede
+              guardarse en este dispositivo hasta 30 días y puedes borrarla.
+            </p>
+          </section>
+        </div>
+
+        <aside class="visual-column" aria-label="Vista previa del nuevo sitio">
+          <div class="orbit-scene" aria-hidden="true">
+            <div class="orbit orbit-outer"></div>
+            <div class="orbit orbit-middle"></div>
+            <div class="orbit orbit-inner"></div>
+            <div class="orbit-core">
+              <span class="core-symbol">Á</span><span class="core-glint"></span>
+            </div>
+            <span class="orbit-node node-one"></span
+            ><span class="orbit-node node-two"></span
+            ><span class="orbit-node node-three"></span>
+            <span class="scene-cross cross-one">+</span
+            ><span class="scene-cross cross-two">+</span>
+          </div>
+          <div class="build-card">
+            <div class="card-topline">
+              <span><span class="live-dot"></span> EN CONSTRUCCIÓN</span
+              ><span class="card-code">AJ—001</span>
+            </div>
+            <div class="card-divider"></div>
+            <p class="card-label">PRÓXIMAMENTE EN</p>
+            <p class="card-domain">alvarezjose<span>.me</span></p>
+            <div class="card-bottom">
+              <span>Ideas en movimiento.</span
+              ><span class="card-arrow" aria-hidden="true">↗</span>
+            </div>
+          </div>
+          <span class="visual-caption"
+            >UNA PRESENCIA. MUCHAS POSIBILIDADES.</span
+          >
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        © <span id="year">2026</span> José Álvarez
+        <span class="footer-separator">/</span> Hecho con intención.
+      </p>
+      <nav class="social-links" aria-label="Redes sociales">
+        <a
+          href="https://github.com/alvar3zjos3"
+          target="_blank"
+          rel="me noopener noreferrer"
+          aria-label="José Álvarez en GitHub, abre en una pestaña nueva"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
+        <a
+          href="https://instagram.com/alvarez_jos3"
+          target="_blank"
+          rel="me noopener noreferrer"
+          aria-label="José Álvarez en Instagram, abre en una pestaña nueva"
+          >Instagram <span aria-hidden="true">↗</span></a
+        >
+      </nav>
+    </footer>
+
+    <script src="/subscription-config.js"></script>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
