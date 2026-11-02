@@ -12,6 +12,7 @@
     "test": "node tests/subscribe.test.js"
   },
   "dependencies": {
+    "dotenv": "^17.4.2",
     "nodemailer": "10.3.1"
   }
 }

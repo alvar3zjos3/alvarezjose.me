@@ -1,5 +1,6 @@
 "use strict";
 
+require("dotenv").config({ quiet: true });
 const nodemailer = require("nodemailer");
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -9,13 +10,12 @@ const rateWindows = new Map();
 let transporter;
 
 function getAllowedOrigins() {
-  const defaults = ["https://alvarezjose.me", "https://www.alvarezjose.me"];
   const configured = (process.env.ALLOWED_ORIGINS || "")
     .split(",")
     .map((value) => value.trim())
     .filter(Boolean);
   return new Set(
-    [...defaults, ...configured]
+    configured
       .map((value) => {
         try {
           return new URL(value).origin;
@@ -87,12 +87,12 @@ function isRateLimited(clientKey) {
 }
 
 function makeTransport() {
-  const host = process.env.SMTP_HOST || "mail.alvarezjose.me";
-  const port = Number(process.env.SMTP_PORT || "587");
-  const user = process.env.SMTP_USER || "general@alvarezjose.me";
+  const host = process.env.SMTP_HOST?.trim();
+  const port = Number(process.env.SMTP_PORT);
+  const user = process.env.SMTP_USER?.trim();
   const password = process.env.SMTP_PASSWORD;
 
-  if (!password || !user || ![465, 587].includes(port)) {
+  if (!host || !password || !user || ![465, 587].includes(port)) {
     return null;
   }
 
@@ -110,7 +110,7 @@ function makeTransport() {
   if (!secure) options.requireTLS = true;
 
   if (!transporter) transporter = nodemailer.createTransport(options);
-  return { transporter, user };
+  return { transporter };
 }
 
 function parseBody(body) {
@@ -140,7 +140,9 @@ function validSubmittedAt(value, now = Date.now()) {
 
 async function handler(request, response) {
   if (!setCorsHeaders(request, response)) {
-    return response.status(403).json({ error: "Origin not allowed." });
+    return response
+      .status(403)
+      .json({ error: "El origen de esta solicitud no está autorizado." });
   }
 
   if (request.method === "OPTIONS") {
@@ -148,7 +150,7 @@ async function handler(request, response) {
   }
   if (request.method !== "POST") {
     response.setHeader("Allow", "POST, OPTIONS");
-    return response.status(405).json({ error: "Method not allowed." });
+    return response.status(405).json({ error: "Método no permitido." });
   }
 
   const contentType = request.headers["content-type"];
@@ -156,11 +158,14 @@ async function handler(request, response) {
     typeof contentType !== "string" ||
     !/^application\/json(?:\s*;|$)/i.test(contentType)
   ) {
-    return response.status(415).json({ error: "Expected application/json." });
+    return response
+      .status(415)
+      .json({ error: "La solicitud debe enviarse en formato JSON." });
   }
 
   const body = parseBody(request.body);
-  if (!body) return response.status(400).json({ error: "Invalid request." });
+  if (!body)
+    return response.status(400).json({ error: "La solicitud no es válida." });
 
   // El campo trampa ayuda a descartar envíos automatizados sin contactar Mailcow.
   if (typeof body.company === "string" && body.company.trim()) {
@@ -168,37 +173,49 @@ async function handler(request, response) {
   }
 
   const email = typeof body.email === "string" ? body.email.trim() : "";
-  const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+  const emailPattern =
+    /^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$/i;
   if (email.length > 254 || !emailPattern.test(email)) {
-    return response.status(400).json({ error: "Enter a valid email address." });
+    return response
+      .status(400)
+      .json({ error: "Escribe una dirección de correo válida." });
   }
   if (!(body.consent === true || body.consent === "yes")) {
-    return response.status(400).json({ error: "Consent is required." });
+    return response
+      .status(400)
+      .json({
+        error: "Se necesita tu consentimiento para gestionar el aviso.",
+      });
   }
   if (!validSubmittedAt(body.submitted_at)) {
     return response
       .status(400)
-      .json({ error: "The pending request has expired." });
+      .json({ error: "La solicitud pendiente ha caducado." });
   }
 
   if (isRateLimited(getClientKey(request))) {
     response.setHeader("Retry-After", "600");
-    return response.status(429).json({ error: "Please try again later." });
+    return response
+      .status(429)
+      .json({
+        error:
+          "Se alcanzó el límite de solicitudes. Inténtalo de nuevo más tarde.",
+      });
   }
 
-  const recipient = process.env.NOTIFY_TO || "correo@alvarezjose.me";
-  const sender = process.env.SMTP_FROM || "noreply@alvarezjose.me";
+  const recipient = process.env.NOTIFY_TO?.trim();
+  const sender = process.env.SMTP_FROM?.trim();
   if (!recipient || !sender) {
     return response
       .status(503)
-      .json({ error: "The email service is not configured." });
+      .json({ error: "El servicio de correo no está configurado." });
   }
 
   const mail = makeTransport();
   if (!mail) {
     return response
       .status(503)
-      .json({ error: "The email service is not configured." });
+      .json({ error: "El servicio de correo no está configurado." });
   }
 
   const submittedAt = validSubmittedAt(body.submitted_at)
@@ -235,10 +252,40 @@ async function handler(request, response) {
     // No registrar credenciales ni datos personales en los logs de la función.
     return response
       .status(502)
-      .json({ error: "Could not send the notification email." });
+      .json({ error: "No se pudo enviar el aviso al buzón del propietario." });
   }
 
-  return response.status(200).json({ ok: true });
+  let confirmationSent = false;
+  try {
+    await mail.transporter.sendMail({
+      from: { name: "José Álvarez — alvarezjose.me", address: sender },
+      to: email,
+      subject: "Recibí tu solicitud — alvarezjose.me",
+      text: [
+        "Hola,",
+        "",
+        "Recibí tu solicitud de aviso para cuando alvarezjose.me esté listo.",
+        "Te escribiré cuando el nuevo sitio abra. No recibirás otros mensajes ni publicidad.",
+        "",
+        "Si no solicitaste este aviso, puedes ignorar este correo.",
+        "",
+        "José Álvarez",
+        "https://alvarezjose.me",
+      ].join("\n"),
+      html: [
+        "<p>Hola,</p>",
+        '<p>Recibí tu solicitud de aviso para cuando <a href="https://alvarezjose.me">alvarezjose.me</a> esté listo.</p>',
+        "<p>Te escribiré cuando el nuevo sitio abra. No recibirás otros mensajes ni publicidad.</p>",
+        "<p>Si no solicitaste este aviso, puedes ignorar este correo.</p>",
+        "<p>José Álvarez</p>",
+      ].join("\n"),
+    });
+    confirmationSent = true;
+  } catch {
+    // La solicitud ya se notificó al propietario; no devolver un error que cause un duplicado al reintentar.
+  }
+
+  return response.status(200).json({ ok: true, confirmationSent });
 }
 
 module.exports = handler;

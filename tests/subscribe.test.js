@@ -2,9 +2,16 @@
 
 const assert = require("node:assert/strict");
 const Module = require("node:module");
+const path = require("node:path");
+require("dotenv").config({
+  path: path.join(__dirname, "smtp.test.env"),
+  override: true,
+  quiet: true,
+});
 
 const sentMessages = [];
 let transportOptions;
+let failRecipient = "";
 const originalLoad = Module._load;
 Module._load = function loadWithMock(request, parent, isMain) {
   if (request === "nodemailer") {
@@ -13,6 +20,8 @@ Module._load = function loadWithMock(request, parent, isMain) {
         transportOptions = options;
         return {
           async sendMail(message) {
+            if (message.to === failRecipient)
+              throw new Error("Fallo SMTP simulado");
             sentMessages.push(message);
             return { messageId: "mock-message" };
           },
@@ -22,13 +31,6 @@ Module._load = function loadWithMock(request, parent, isMain) {
   }
   return originalLoad.call(this, request, parent, isMain);
 };
-
-process.env.SMTP_HOST = "mail.alvarezjose.me";
-process.env.SMTP_PORT = "587";
-process.env.SMTP_USER = "general@alvarezjose.me";
-process.env.SMTP_PASSWORD = "test-only-not-a-real-password";
-process.env.SMTP_FROM = "noreply@alvarezjose.me";
-process.env.NOTIFY_TO = "correo@alvarezjose.me";
 
 const handler = require("../api/subscribe.js");
 Module._load = originalLoad;
@@ -85,19 +87,55 @@ async function call({
     },
   });
   assert.equal(success.statusCode, 200);
-  assert.deepEqual(success.body, { ok: true });
+  assert.deepEqual(success.body, { ok: true, confirmationSent: true });
   assert.equal(
     success.headers["access-control-allow-origin"],
     "https://alvarezjose.me",
   );
-  assert.equal(sentMessages.length, 1);
-  assert.equal(sentMessages[0].from.address, "noreply@alvarezjose.me");
-  assert.equal(sentMessages[0].to, "correo@alvarezjose.me");
+  assert.equal(sentMessages.length, 2);
+  assert.equal(sentMessages[0].from.address, process.env.SMTP_FROM);
+  assert.equal(sentMessages[0].to, process.env.NOTIFY_TO);
   assert.equal(sentMessages[0].replyTo, "ana+test@example.com");
-  assert.equal(transportOptions.host, "mail.alvarezjose.me");
-  assert.equal(transportOptions.port, 587);
-  assert.equal(transportOptions.secure, false);
-  assert.equal(transportOptions.requireTLS, true);
+  assert.equal(sentMessages[1].to, "ana+test@example.com");
+  assert.match(sentMessages[1].subject, /Recibí tu solicitud/);
+  assert.match(
+    sentMessages[1].text,
+    /No recibirás otros mensajes ni publicidad/,
+  );
+  assert.equal(transportOptions.host, process.env.SMTP_HOST);
+  assert.equal(transportOptions.port, Number(process.env.SMTP_PORT));
+  assert.equal(transportOptions.secure, Number(process.env.SMTP_PORT) === 465);
+  assert.equal(
+    transportOptions.requireTLS,
+    Number(process.env.SMTP_PORT) === 587,
+  );
+
+  failRecipient = "fallo@example.com";
+  const confirmationFailure = await call({
+    ip: "192.0.2.17",
+    body: { email: failRecipient, consent: "yes", submitted_at: submittedAt },
+  });
+  assert.equal(confirmationFailure.statusCode, 200);
+  assert.deepEqual(confirmationFailure.body, {
+    ok: true,
+    confirmationSent: false,
+  });
+  assert.equal(sentMessages.length, 3);
+  assert.equal(sentMessages[2].to, process.env.NOTIFY_TO);
+  failRecipient = "";
+
+  failRecipient = process.env.NOTIFY_TO;
+  const ownerNoticeFailure = await call({
+    ip: "192.0.2.18",
+    body: {
+      email: "sin-aviso@example.com",
+      consent: "yes",
+      submitted_at: submittedAt,
+    },
+  });
+  assert.equal(ownerNoticeFailure.statusCode, 502);
+  assert.equal(sentMessages.length, 3);
+  failRecipient = "";
 
   const invalidConsent = await call({
     ip: "192.0.2.12",
@@ -108,7 +146,18 @@ async function call({
     },
   });
   assert.equal(invalidConsent.statusCode, 400);
-  assert.equal(sentMessages.length, 1);
+  assert.equal(sentMessages.length, 3);
+
+  const multipleRecipients = await call({
+    ip: "192.0.2.23",
+    body: {
+      email: "ana@example.com,otro@example.com",
+      consent: "yes",
+      submitted_at: submittedAt,
+    },
+  });
+  assert.equal(multipleRecipients.statusCode, 400);
+  assert.equal(sentMessages.length, 3);
 
   const invalidContentType = await call({
     ip: "192.0.2.16",
@@ -120,7 +169,7 @@ async function call({
     },
   });
   assert.equal(invalidContentType.statusCode, 415);
-  assert.equal(sentMessages.length, 1);
+  assert.equal(sentMessages.length, 3);
 
   const invalidOrigin = await call({
     origin: "https://example.invalid",
@@ -131,7 +180,7 @@ async function call({
     },
   });
   assert.equal(invalidOrigin.statusCode, 403);
-  assert.equal(sentMessages.length, 1);
+  assert.equal(sentMessages.length, 3);
 
   const honeypot = await call({
     ip: "192.0.2.13",
@@ -143,7 +192,7 @@ async function call({
     },
   });
   assert.equal(honeypot.statusCode, 200);
-  assert.equal(sentMessages.length, 1);
+  assert.equal(sentMessages.length, 3);
 
   const preflight = await call({ method: "OPTIONS", ip: "192.0.2.14" });
   assert.equal(preflight.statusCode, 204);
@@ -163,7 +212,7 @@ async function call({
     },
   });
   assert.equal(expired.statusCode, 400);
-  assert.equal(sentMessages.length, 1);
+  assert.equal(sentMessages.length, 3);
 
   for (let index = 0; index < 5; index += 1) {
     const permitted = await call({
@@ -185,9 +234,8 @@ async function call({
     },
   });
   assert.equal(limited.statusCode, 429);
-  assert.equal(sentMessages.length, 6);
+  assert.equal(sentMessages.length, 13);
 
-  const savedPassword = process.env.SMTP_PASSWORD;
   delete process.env.SMTP_PASSWORD;
   const unconfigured = await call({
     ip: "192.0.2.22",
@@ -198,11 +246,14 @@ async function call({
     },
   });
   assert.equal(unconfigured.statusCode, 503);
-  assert.equal(sentMessages.length, 6);
-  process.env.SMTP_PASSWORD = savedPassword;
+  assert.equal(
+    unconfigured.body.error,
+    "El servicio de correo no está configurado.",
+  );
+  assert.equal(sentMessages.length, 13);
 
   console.log(
-    "Vercel subscription endpoint tests passed (SMTP mocked; no messages sent; throttle and secret handling verified).",
+    "Pruebas de correo aprobadas: envío y confirmación simulados, fallo parcial, límite y variables de entorno. No se contactó Mailcow.",
   );
 })().catch((error) => {
   console.error(error);

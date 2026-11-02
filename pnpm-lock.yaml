@@ -7,11 +7,21 @@ settings:
 importers:
   .:
     dependencies:
+      dotenv:
+        specifier: ^17.4.2
+        version: 17.4.2
       nodemailer:
         specifier: 10.3.1
         version: 10.3.1
 
 packages:
+  dotenv@17.4.2:
+    resolution:
+      {
+        integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==,
+      }
+    engines: { node: ">=12" }
+
   nodemailer@10.3.1:
     resolution:
       {
@@ -20,4 +30,6 @@ packages:
     engines: { node: ">=20.0.0" }
 
 snapshots:
+  dotenv@17.4.2: {}
+
   nodemailer@10.3.1: {}
