@@ -1,0 +1,44 @@
+name: Portafolio
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portafolio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobar:
+    name: Sitio, SEO y navegadores
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.x"
+          package-manager-cache: false
+      - name: Instalar herramientas de prueba
+        run: |
+          npm install --global pnpm@11.25.0 --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm audit --audit-level moderate
+      - name: Generar y validar las páginas
+        run: |
+          pnpm build
+          pnpm test
+      - name: Preparar los navegadores
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Probar interacción, accesibilidad y diseño adaptable
+        run: |
+          pnpm test:browser
+          BROWSER=firefox pnpm test:browser
+          BROWSER=webkit pnpm test:browser

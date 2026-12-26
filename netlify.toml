@@ -13,8 +13,3 @@
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"
-
-[[headers]]
-  for = "/subscription-config.js"
-  [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
