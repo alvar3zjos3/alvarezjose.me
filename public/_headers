@@ -15,9 +15,6 @@
 /app.js
   Cache-Control: public, max-age=3600, must-revalidate
 
-/subscription-config.js
-  Cache-Control: public, max-age=0, must-revalidate
-
 /sw.js
   Cache-Control: no-cache
 

@@ -1,81 +1,52 @@
-# José Álvarez — alvarezjose.me
+# José Álvarez
 
-Landing de “Próximamente” hecha con HTML, CSS y JavaScript nativos. Cloudflare Pages sirve la página estática y una función de Vercel gestiona el correo por SMTP de Mailcow. No se usa una base de datos.
+[Portafolio](https://alvarezjose.me/) · [GitHub](https://github.com/alvar3zjos3) · [Instagram](https://www.instagram.com/alvarez_jos3/)
 
-El código y los materiales originales están bajo la [licencia propietaria](LICENSE): se reserva su uso al titular, José Álvarez. Las dependencias externas conservan sus licencias respectivas.
+[![José Álvarez. Desarrollo web, Linux y automatización](public/portafolio.png)](https://alvarezjose.me/)
 
-## Archivos principales
+Este sitio reúne mis proyectos de desarrollo web, visualización y automatización. Cada ficha explica el problema, la solución y cómo probarla.
 
-- `index.html`, `styles.css`, `app.js` y `subscription-config.js`: página, diseño adaptable, accesibilidad, animaciones y dirección pública de la función de correo.
-- `api/subscribe.js`: función `POST /api/subscribe`; valida el formulario, notifica al propietario y envía la confirmación al visitante.
-- `scripts/build-pages.js`: genera `dist/` con una lista limitada de archivos públicos; excluye el código de API y los archivos de entorno.
-- `sw.js`, `manifest.json`, iconos y `og-image.png`: instalación PWA, funcionamiento offline y vista previa al compartir.
-- `robots.txt`, `sitemap.xml`, `404.html`, `_headers`, `_redirects`, `wrangler.toml`, `netlify.toml` y `vercel.json`: SEO y configuración de alojamiento.
-- `.env.example`: plantilla sin contraseña SMTP. `tests/smtp.test.env` contiene valores ficticios y solo se usa para pruebas simuladas.
+- [Dev Readme Contributions](https://alvarezjose.me/proyectos/dev-readme-contributions) permite componer tarjetas y calendarios de actividad.
+- [Dev Readme Stats](https://alvarezjose.me/proyectos/dev-readme-stats) sirve estadísticas de GitHub y WakaTime como imágenes SVG.
+- [Dev Readme Stats Action](https://alvarezjose.me/proyectos/dev-readme-stats-action) genera las imágenes en GitHub Actions.
+- [Gestor de Me gusta](https://alvarezjose.me/proyectos/likes-de-tiktok) permite revisar y retirar Me gusta en TikTok desde Chrome.
 
-## Configuración del correo mediante variables de entorno
+## Desarrollo
 
-El código **no contiene valores predeterminados de conexión SMTP**. Para desarrollo local, copia la plantilla y completa las variables:
+El generador produce HTML estático con Node.js. El sitio funciona sin dependencias de ejecución, formularios, servicios de analítica ni variables privadas. El navegador descarga la tipografía y los recursos visuales del propio dominio. El área de contacto enlaza únicamente a GitHub e Instagram.
 
-```powershell
-Copy-Item .env.example .env
+Con Node.js 24 y pnpm 11.25.0, ejecuta estos comandos desde la raíz.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm start
 ```
 
-En macOS o Linux, usa `cp .env.example .env`. El archivo `.env` está excluido de Git; **no lo subas a GitHub ni compartas su contraseña**. La función carga esas variables mediante `dotenv` cuando se ejecuta localmente.
+Abre [localhost:4173](http://127.0.0.1:4173/). Vuelve a ejecutar `pnpm build` cuando edites el contenido. Las fichas se definen en `scripts/content.js`, las plantillas en `scripts/pages.js` y las ilustraciones de cada proyecto en `scripts/covers.js`. Las ilustraciones son decorativas. Las esculturas se sirven en WebP.
 
-En Vercel, agrega las mismas variables en **Settings → Environment Variables**. Vercel proporciona estas variables al proceso de la función; no se debe publicar un archivo `.env` con secretos. Después de guardarlas, vuelve a desplegar.
+## Comprobaciones
 
-| Variable          | Valor o indicación                                                                                          |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| `SMTP_HOST`       | `mail.alvarezjose.me`                                                                                       |
-| `SMTP_PORT`       | `587` para STARTTLS o `465` para TLS; no uses `25`                                                          |
-| `SMTP_USER`       | Usuario real autorizado para iniciar sesión en Mailcow; no presupongas que un alias sirve para autenticarse |
-| `SMTP_PASSWORD`   | Contraseña SMTP de esa cuenta. Obligatoria y privada                                                        |
-| `SMTP_FROM`       | `noreply@alvarezjose.me`, solo si Mailcow permite enviar como ese alias                                     |
-| `NOTIFY_TO`       | `correo@alvarezjose.me`                                                                                     |
-| `ALLOWED_ORIGINS` | Orígenes permitidos, separados por coma; por ejemplo `https://alvarezjose.me,https://www.alvarezjose.me`    |
-
-Todas son obligatorias. Si falta una, la función no acepta solicitudes y devuelve un error en español. El alias `noreply@alvarezjose.me` puede ser el remitente, pero `SMTP_USER` debe ser una cuenta que realmente pueda autenticarse. Si es necesario, configura allí el buzón real autorizado y confirma en Mailcow que ese buzón puede enviar usando el alias como remitente.
-
-La dirección del endpoint que usa el navegador está en `subscription-config.js`. Es una URL pública, no una contraseña SMTP; el navegador no puede leer secretos de `.env`.
-
-## Qué ocurre al enviar el formulario
-
-Con el consentimiento del visitante, la función envía primero un aviso desde el remitente configurado a `correo@alvarezjose.me`. Si Mailcow acepta ese aviso, intenta enviar al visitante una confirmación breve indicando que recibió su solicitud, que solo recibirá otro mensaje cuando abra el sitio y que no se le añadirá a una lista de marketing.
-
-La solicitud queda en el buzón; no hay base de datos ni envío masivo automático cuando el sitio abra. El aviso de apertura posterior tendrás que enviarlo manualmente o añadir un servicio de mailing. Si Mailcow acepta el aviso al propietario pero rechaza la confirmación, la página informa que la solicitud sí llegó, pero que no se pudo enviar la confirmación. No reintenta toda la solicitud en ese caso, para evitar duplicar el aviso al propietario.
-
-## Despliegue en Vercel
-
-Importa el repositorio que contiene `api/subscribe.js`, selecciona la carpeta raíz y usa Node.js 22 o posterior. El proyecto ejecuta `pnpm build:pages`, publica los archivos estáticos de `dist/` y Vercel detecta `api/subscribe.js` como función. Agrega allí todas las variables descritas arriba.
-
-En **Settings → Domains**, agrega `api.alvarezjose.me`. Copia exactamente el registro DNS que Vercel te indique y créalo en Cloudflare como **Solo DNS**. No cambies los registros `MX`, SPF, DKIM, DMARC ni el registro `mail`, pues corresponden al correo. La función debe estar desplegada y el DNS del subdominio debe resolver para que el formulario pueda conectarse.
-
-## Despliegue de la página en Cloudflare Pages
-
-Configura el proyecto Pages con la raíz del repositorio, comando `pnpm build:pages` y directorio de salida `dist`. Añade el dominio correspondiente como dominio personalizado en Pages.
-
-Cloudflare Pages `_redirects` maneja rutas, no reglas por dominio. Para dirigir `www.alvarezjose.me` a `alvarezjose.me`, añade `www` como dominio personalizado y crea una regla de redirección de hostname en Cloudflare. El archivo `_redirects` del repositorio solo normaliza `/index.html` a `/`.
-
-También puedes desplegar con Wrangler desde la raíz:
-
-```bash
-pnpm install --frozen-lockfile
-pnpm build:pages
-npx wrangler pages deploy dist --project-name alvarezjose-me
-```
-
-`netlify.toml` se conserva como alternativa para publicar la página estática; la función de correo sigue alojada en Vercel.
-
-## Pruebas y funcionamiento sin conexión
-
-```bash
-pnpm install --frozen-lockfile
+```sh
+pnpm audit --audit-level moderate
 pnpm test
-pnpm build:pages
-python3 -m http.server 3000 --directory dist
+pnpm exec playwright install --with-deps chromium firefox webkit
+pnpm test:browser
+BROWSER=firefox pnpm test:browser
+BROWSER=webkit pnpm test:browser
 ```
 
-Las pruebas cargan `tests/smtp.test.env`, un archivo con valores ficticios separados de la configuración real, y sustituyen Nodemailer por un simulador. No mandan correos ni se conectan a Mailcow. El Service Worker funciona sobre HTTPS o `localhost`. Cuando no hay conexión, la solicitud queda almacenada en ese navegador hasta 30 días, se reintenta al reconectarse y el visitante puede borrarla.
+GitHub Actions ejecuta estas pruebas en las solicitudes de cambios y al actualizar `main`. Comprueba los enlaces internos, el mapa del sitio, los metadatos, la navegación con teclado, la accesibilidad con axe y el diseño de 320 a 1440 píxeles. La prueba de caché y desconexión se ejecuta en Chromium.
 
-Cloudflare Pages sirve la landing sin depender de Vercel, Mailcow ni de una base de datos. Si falla el servicio de correo, la página sigue disponible. La función incluye una trampa anti-spam y un límite básico por instancia; para frenar abuso sostenido, configura límites en Vercel o en la capa DNS/proxy.
+## Despliegue e indexación
+
+Vercel genera `dist/` con `pnpm build:pages` y sirve las fichas sin extensión. El dominio canónico es [alvarezjose.me](https://alvarezjose.me/). El trabajador de servicio consulta primero la red y conserva copias locales para leer páginas visitadas cuando se pierde la conexión. La antigua suscripción por correo se ha retirado.
+
+- [robots.txt](https://alvarezjose.me/robots.txt) anuncia el [mapa del sitio](https://alvarezjose.me/sitemap.xml). Las fichas tienen URL canónica, datos estructurados y metadatos para compartir. La página de error queda fuera del índice.
+- En [Google Search Console](https://search.google.com/search-console/) conserva el registro TXT de verificación del dominio y envía el mapa si todavía no figura en **Sitemaps**.
+- En [Bing Webmaster Tools](https://www.bing.com/webmasters/) importa la propiedad de Google y comprueba el mapa en **Sitemaps**.
+- Tras publicar cambios en las páginas, `node scripts/indexnow.js` compara la compilación local con producción y notifica a IndexNow. El archivo de validación de IndexNow es público por diseño. El envío no garantiza la inclusión en los resultados de búsqueda.
+
+## Licencias
+
+El contenido original se rige por la [licencia del repositorio](LICENSE). La tipografía local [Inter](public/fuentes/OFL.txt) se distribuye bajo la licencia SIL Open Font License 1.1.

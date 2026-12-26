@@ -1,18 +1,21 @@
 {
-  "name": "alvarezjose-landing",
-  "version": "1.0.0",
+  "name": "alvarezjose-me",
+  "description": "Portafolio de José Álvarez. Desarrollo web, Linux y automatización.",
   "private": true,
-  "description": "Landing estática de José Álvarez y función Vercel para notificaciones SMTP Mailcow.",
+  "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
+    "build": "node scripts/build-pages.js",
     "build:pages": "node scripts/build-pages.js",
-    "test": "node tests/subscribe.test.js"
+    "start": "node scripts/serve.js",
+    "test": "node --test tests/site.test.js",
+    "test:browser": "node --test tests/browser.test.js"
   },
-  "dependencies": {
-    "dotenv": "^17.4.2",
-    "nodemailer": "10.3.1"
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.66.1"
   }
 }
