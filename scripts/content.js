@@ -2,14 +2,78 @@ export const origin = "https://alvarezjose.me";
 export const github = "https://github.com/alvar3zjos3";
 export const instagram = "https://www.instagram.com/alvarez_jos3/";
 export const bio =
-  "Desarrollo aplicaciones web, administro servidores Linux y creo herramientas para automatizar tareas en GitHub.";
+  "Desarrollo aplicaciones web, administro servidores Linux e integro sistemas multimedia. También automatizo tareas con scripts y GitHub Actions.";
+export const specialties = [
+  "Desarrollo web",
+  "Administración de servidores Linux",
+  "Integración de sistemas multimedia",
+  "Automatización",
+];
+export const toolkit = [
+  {
+    name: "Programación",
+    icon: "code",
+    tools: [
+      "JavaScript",
+      "TypeScript",
+      "Python",
+      "PHP",
+      "Java",
+      "C",
+      "C++",
+      "CMake",
+    ],
+  },
+  {
+    name: "Desarrollo web",
+    icon: "web",
+    tools: [
+      "HTML5",
+      "CSS3",
+      "Tailwind CSS",
+      "React",
+      "Vue.js",
+      "Angular",
+      "Node.js",
+    ],
+  },
+  {
+    name: "Bases de datos",
+    icon: "data",
+    tools: ["MySQL", "PostgreSQL", "MongoDB", "Oracle", "Redis", "Firebase"],
+  },
+  {
+    name: "Servidores y nube",
+    icon: "server",
+    tools: [
+      "Linux",
+      "Ubuntu",
+      "Debian",
+      "Docker",
+      "Nginx",
+      "AWS",
+      "Azure",
+      "Google Cloud",
+    ],
+  },
+  {
+    name: "Automatización y versiones",
+    icon: "terminal",
+    tools: ["Bash", "PowerShell", "Git", "GitHub", "GitHub Actions"],
+  },
+  {
+    name: "Multimedia",
+    icon: "film",
+    tools: ["Premiere Pro", "After Effects", "DaVinci Resolve"],
+  },
+];
 export const projects = [
   {
     slug: "dev-readme-contributions",
     title: "Dev Readme Contributions",
     type: "Aplicación web",
     stack: ["TypeScript", "SVG", "Vercel", "GitHub API"],
-    url: "https://dev-readme-contributions.vercel.app/",
+    url: "https://dev-readme-contributions.vercel.app/generador",
     link: "Abrir el editor",
     summary:
       "Un editor visual para convertir tu actividad de GitHub en tarjetas, calendarios y paneles para tu perfil.",

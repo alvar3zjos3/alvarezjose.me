@@ -1,4 +1,3 @@
-// El generador sustituye la versión al cambiar los archivos publicados.
 const prefix = "alvarezjose-shell-";
 const version = prefix + "__BUILD__";
 const initial = [
@@ -55,7 +54,7 @@ async function fetchPage(request) {
       const cache = await caches.open(version);
       await cache.put(request, response.clone());
     } catch {
-      // Una cuota agotada no debe impedir la navegación.
+      return response;
     }
   }
   return response;

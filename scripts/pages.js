@@ -6,6 +6,8 @@ import {
   projectPath,
   source,
   bio,
+  specialties,
+  toolkit,
 } from "./content.js";
 
 const paths = {
@@ -14,6 +16,12 @@ const paths = {
   down: "M12 4v16m-7-7 7 7 7-7",
   back: "M19 12H5m7-7-7 7 7 7",
   up: "M12 20V4m-7 7 7-7 7 7",
+  code: "M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
+  web: "M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM2 9h20M6 6.5h.2M9 6.5h.2",
+  data: "M4 6a8 3 0 0 1 16 0 8 3 0 0 1-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0",
+  server: "M3 4h18v6H3zM3 14h18v6H3zM6 7h1m-1 10h1",
+  terminal: "M4 5l7 7-7 7m9-1h8",
+  film: "M3 8h18v12H3zM3 8l-1-4 18-3 1 4M8 3l2 4m4-5 2 4",
   github:
     "M9 21v-3.8c-3.7 1.1-3.7-1.6-5.3-2M15 21v-3.6a3 3 0 0 0-.8-2.2c2.8-.3 5.8-1.4 5.8-6a4.6 4.6 0 0 0-1.3-3.3c.4-1.1.3-2.4-.2-3.5a7.3 7.3 0 0 0-3.8 1.4 13 13 0 0 0-5.4 0 7.3 7.3 0 0 0-3.8-1.4 5 5 0 0 0-.2 3.5A4.6 4.6 0 0 0 4 9.2c0 4.6 3 5.7 5.8 6a3 3 0 0 0-.8 2.2",
   instagram:
@@ -80,14 +88,24 @@ export const homeBody = `<section class="hero wrap" aria-labelledby="nombre">
   <a class="plain" href="${github}?tab=repositories">Ver todos <span>en GitHub</span> ${icon("upRight")}</a></div>
   <div class="gallery">${projects.map(card).join("")}</div>
 </section>
-<section id="sobre-mi" class="wrap section split">
-  <h2>Sobre mí</h2>
-  <div>
-    <p class="lead">Soy José Álvarez, desarrollador web en España. Me interesa todo lo que hay entre la interfaz y el servidor.</p>
-    <p>¿Cómo puedo mostrar lo que hago sin editar mi perfil cada semana? En mis proyectos para GitHub abordo esa pregunta desde tres ángulos. La API calcula las estadísticas, el editor les da forma y una automatización se encarga de publicarlas.</p>
-    <p>También administro servidores Linux e integro sistemas multimedia. Suelo trabajar con Debian y Ubuntu y usar Docker para desplegar servicios.</p>
-    <dl><div><dt>Desarrollo web</dt><dd>TypeScript, JavaScript, React, Node.js</dd></div><div><dt>Sistemas</dt><dd>Linux, Docker, GitHub Actions</dd></div></dl>
+<section id="sobre-mi" class="wrap section">
+  <div class="split">
+    <h2>Sobre mí</h2>
+    <div>
+      <p class="lead">Soy José Álvarez, desarrollador web en España. Me gusta construir tanto la interfaz que utilizas como los servicios que hay detrás.</p>
+      <p>Para mantener mi perfil de GitHub al día, creé una API que calcula estadísticas, un editor para diseñar las tarjetas y una acción que las actualiza en el repositorio.</p>
+      <p>También administro servidores Debian y Ubuntu, despliego servicios con Docker e integro sistemas multimedia. Para la edición de vídeo, el color y los efectos visuales trabajo con Premiere Pro, DaVinci Resolve y After Effects.</p>
+    </div>
   </div>
+  <h3 id="tecnologias">Tecnologías y herramientas</h3>
+  <dl class="tools" aria-labelledby="tecnologias">
+    ${toolkit
+      .map(
+        ({ name, icon: symbol, tools }) =>
+          `<div><dt>${icon(symbol)}${name}</dt><dd>${tools.join(", ")}</dd></div>`,
+      )
+      .join("")}
+  </dl>
 </section>`;
 
 export function projectBody(p, i) {
@@ -121,12 +139,7 @@ const person = {
   url: origin + "/",
   jobTitle: "Desarrollador web",
   sameAs: [github, instagram],
-  knowsAbout: [
-    "Desarrollo web",
-    "Administración de servidores Linux",
-    "Automatización",
-    "GitHub Actions",
-  ],
+  knowsAbout: specialties,
 };
 export function page({ project, missing = false, body }) {
   const home = !project && !missing;
@@ -135,11 +148,11 @@ export function page({ project, missing = false, body }) {
     ? "Página no encontrada | José Álvarez"
     : project
       ? project.title + " | José Álvarez"
-      : "José Álvarez | Desarrollo web, Linux y automatización";
+      : "José Álvarez | Desarrollo web, Linux, multimedia y automatización";
   const description = missing
     ? "Vuelve al portafolio de José Álvarez."
     : (project?.summary ??
-      "Portafolio de José Álvarez, desarrollador web en España. Proyectos de visualización de datos, automatización con GitHub Actions y sistemas Linux.");
+      "José Álvarez, desarrollador web en España. Proyectos de GitHub, administración de servidores Linux, integración multimedia y automatización.");
   const structured = {
     "@context": "https://schema.org",
     "@type": home ? "ProfilePage" : "WebPage",
@@ -190,7 +203,7 @@ export function page({ project, missing = false, body }) {
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${origin}/portafolio.png">
-  <meta property="og:image:alt" content="José Álvarez. Desarrollo web, Linux y automatización">
+  <meta property="og:image:alt" content="José Álvarez. Desarrollo web, Linux, multimedia y automatización">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">

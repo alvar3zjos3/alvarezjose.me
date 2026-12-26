@@ -7,6 +7,7 @@ import {
   readdirSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
+import { basename } from "node:path";
 import { origin, projectPath, projects } from "./content.js";
 import { brand, page, homeBody, missingBody, projectBody } from "./pages.js";
 import { cover } from "./covers.js";
@@ -14,7 +15,10 @@ import { cover } from "./covers.js";
 const dist = new URL("../dist/", import.meta.url);
 const write = (file, content) => writeFileSync(new URL(file, dist), content);
 rmSync(dist, { recursive: true, force: true });
-cpSync(new URL("../public/", import.meta.url), dist, { recursive: true });
+cpSync(new URL("../public/", import.meta.url), dist, {
+  recursive: true,
+  filter: (path) => !/\.env(?:\.|$)/i.test(basename(path)),
+});
 mkdirSync(new URL("proyectos/", dist));
 write("index.html", page({ body: homeBody }));
 write("404.html", page({ body: missingBody, missing: true }));
@@ -52,9 +56,6 @@ ${routes.map((path) => `  <url><loc>${origin}${path}</loc></url>`).join("\n")}
 </urlset>
 `,
 );
-// IndexNow requiere una clave pública accesible en la raíz del mismo dominio.
-const key = "75772f4d5aad4b12bdfd307027ffb7f7";
-write(key + ".txt", key);
 const hash = createHash("sha256");
 for (const file of readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
@@ -72,4 +73,3 @@ write(
       JSON.stringify(projects.map((p) => "/arte/" + p.slug + ".svg")),
     ),
 );
-console.log(`Sitio generado con ${routes.length} páginas públicas en dist/.`);

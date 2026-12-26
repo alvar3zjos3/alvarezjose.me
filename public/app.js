@@ -67,8 +67,14 @@ if (controls) {
   });
 }
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js").catch(() => {
-    console.warn("No se pudo activar la lectura sin conexión.");
-  });
+async function enableOfflineReading() {
+  try {
+    await navigator.serviceWorker.register("/sw.js");
+  } catch {
+    if (!navigator.onLine) {
+      window.addEventListener("online", enableOfflineReading, { once: true });
+    }
+  }
 }
+
+if ("serviceWorker" in navigator) enableOfflineReading();

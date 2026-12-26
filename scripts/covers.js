@@ -1,4 +1,3 @@
-// Ilustraciones del portafolio. Las formas son decorativas y no representan datos del perfil.
 function calendar() {
   let cubes = "";
   for (let i = 0; i < 13; i++) {
