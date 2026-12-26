@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { startPreview } from "../scripts/serve.js";
 import {
   origin,
   github,
@@ -8,6 +9,8 @@ import {
   projectPath,
   projects,
   source,
+  specialties,
+  toolkit,
 } from "../scripts/content.js";
 const text = (path) => readFileSync("dist/" + path, "utf8");
 const urls = ["/", ...projects.map(projectPath)];
@@ -45,6 +48,7 @@ test("Toda página tiene metadatos españoles, contenido estático y una entidad
     if (i === 0) {
       assert.equal(schema["@type"], "ProfilePage");
       assert.deepEqual(schema.mainEntity.sameAs, [github, instagram]);
+      assert.deepEqual(schema.mainEntity.knowsAbout, specialties);
     } else {
       assert.equal(schema.mainEntity.codeRepository, source(projects[i - 1]));
       assert.ok(doc("/").includes('href="' + url + '"'));
@@ -79,8 +83,52 @@ test("Los recursos, las rutas y los fragmentos se resuelven sin salir del sitio"
   assert.doesNotMatch(text("sw.js"), /__(BUILD|COVERS)__/);
   assert.equal(
     readdirSync("dist", { recursive: true }).some((name) =>
-      /(^|\/)(api|node_modules|\.env|tests|scripts)(\/|$)/.test(name),
+      /\.env(?:\.|$)|(^|\/)(api|node_modules|tests|scripts)(\/|$)/i.test(name),
     ),
     false,
   );
+});
+
+test("Las tecnologías del perfil se leen sin scripts ni imágenes de terceros", () => {
+  const section = doc("/").split('id="tecnologias"')[1].split("</section>")[0];
+  assert.doesNotMatch(section, /<img|<script/);
+  for (const { name, tools } of toolkit) {
+    assert.ok(section.includes(name));
+    assert.ok(section.includes(tools.join(", ")));
+  }
+});
+
+test("La salida pública excluye mensajes de depuración y direcciones locales", () => {
+  for (const file of readdirSync("dist", { recursive: true })) {
+    if (!/\.(?:html|js|css|json|xml|txt)$/.test(file)) continue;
+    assert.doesNotMatch(
+      text(file),
+      /\bconsole\s*\.|https?:\/\/(?:localhost|127\.\d+\.\d+\.\d+|\[::1\])\b/i,
+      file,
+    );
+  }
+});
+
+test("La vista previa limita los métodos y excluye la configuración local", async (t) => {
+  await assert.rejects(startPreview(65536), RangeError);
+  const { server, url } = await startPreview();
+  t.after(() => server.close());
+  for (const path of [
+    "/.env",
+    "/.env.local",
+    "/scripts/local.js",
+    "/.git/config",
+  ]) {
+    const response = await fetch(url + path);
+    assert.equal(response.status, 404);
+    assert.equal(await response.text(), text("404.html"));
+  }
+  const home = await fetch(url + "/?origen=prueba");
+  assert.equal(await home.text(), doc("/"));
+  const head = await fetch(url, { method: "HEAD" });
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), "");
+  const post = await fetch(url, { method: "POST" });
+  assert.equal(post.status, 405);
+  assert.equal(post.headers.get("allow"), "GET, HEAD");
 });

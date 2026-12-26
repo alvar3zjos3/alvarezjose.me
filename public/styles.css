@@ -431,20 +431,29 @@ h3 {
 p + p {
   margin-top: 22px;
 }
-dl {
-  margin-top: 36px;
+#tecnologias {
+  margin: clamp(46px, 5vw, 78px) 0 26px;
 }
-dl div {
+.tools {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  padding: 16px 0;
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  column-gap: clamp(26px, 3vw, 48px);
+}
+.tools div {
+  padding: 24px 0;
   border-top: 1px solid var(--rule);
 }
-dt {
+.tools dt {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 1.075rem;
   font-weight: 560;
 }
-dd {
+.tools dd {
+  margin-top: 10px;
+  line-height: 1.65;
+  text-wrap: pretty;
   color: var(--sub);
 }
 .foot {
@@ -748,10 +757,6 @@ small {
   }
   .buttons {
     column-gap: 14px;
-  }
-  dl div {
-    grid-template-columns: 1fr;
-    gap: 5px;
   }
 }
 @media (max-width: 365px) {

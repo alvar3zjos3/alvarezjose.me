@@ -1,16 +1,18 @@
 import { test, after } from "node:test";
-import { once } from "node:events";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import axe from "axe-core";
-import { serve } from "../scripts/serve.js";
+import { testBrowser as engine } from "../scripts/local.js";
+import { startPreview } from "../scripts/serve.js";
 import { projects, projectPath } from "../scripts/content.js";
 
-const server = serve().listen(0, "127.0.0.1");
-await once(server, "listening");
-const url = "http://127.0.0.1:" + server.address().port;
-const engine = process.env.BROWSER || "chromium";
-const browser = await { chromium, firefox, webkit }[engine].launch();
+const browsers = { chromium, firefox, webkit };
+assert.ok(
+  Object.hasOwn(browsers, engine),
+  "BROWSER debe ser chromium, firefox o webkit.",
+);
+const browser = await browsers[engine].launch();
+const { server, url } = await startPreview();
 after(async () => {
   await browser.close();
   server.close();
@@ -105,6 +107,12 @@ test("Teclado, galería circular, navegación y movimiento reducido", async (t) 
   assert.ok(page.url().endsWith("#proyectos"));
   await page.locator(".card").first().click();
   await page.waitForURL(url + projectPath(projects[0]));
+  assert.equal(
+    await page
+      .getByRole("link", { name: "Abrir el editor" })
+      .getAttribute("href"),
+    "https://dev-readme-contributions.vercel.app/generador",
+  );
   await page.locator(".next").click();
   await page.waitForURL(url + projectPath(projects[1]));
   await page.locator(".contact").click();
